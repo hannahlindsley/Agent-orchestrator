@@ -24,14 +24,29 @@ A PM wants to run recurring, multi-agent work (research, synthesis, requirement 
 
 ## Requirements
 
-### P0: pilot
+### Milestone 0: first handoff (current scope)
+Prove one agent can wake another and hand it a task. Everything else waits.
+
+| ID | Requirement |
+|---|---|
+| M1 | **Create an agent.** An agent is defined by an `id`, a `role` (who it is) and a `harness`. |
+| M2 | **Tightly scoped context.** When an agent wakes, it gets one context packet and nothing else: **Who are you?** (role) · **What task are you completing right now?** (instruction, inputs, what "done" looks like) · **What will you do when you're done?** (hand off to a named agent with named outputs, or finish). |
+| M3 | **The runtime owns the handoff.** The agent reports done plus its output. The runtime, not the agent, wakes the next agent as a fresh process with a new packet. That packet has the previous output as input, but none of the previous agent's context. |
+| M4 | **Handoff log.** Each step records the agent, its task, its output, the time, and who it handed off to. |
+| M5 | **Manual start.** One command starts the first agent. |
+
+**Acceptance test.** Start Agent A by hand → A completes its task → the runtime wakes Agent B in a separate process with only B's packet → B completes its task → the log shows both steps, and B's output meets its "done" criteria. No human steps in after the start.
+
+**Out of scope for M0:** schedules, approval gates, Slack, Board, durability, permissions, budgets, run history UI.
+
+### P0: pilot (after M0)
 | ID | Requirement |
 |---|---|
 | R1 | **Playbooks as files.** A workflow (agents, roles, inputs/outputs, handoff edges, triggers, gates) is one YAML file, editable without code. |
 | R2 | **Validation.** A playbook is checked before it runs, with plain-language errors (unknown agent, unreachable step, missing exit). |
 | R3 | **Triggers.** Cron, event (GitHub/Slack) and manual. Only the entry agent is scheduled; the rest are woken by handoffs. |
 | R4 | **Handoff record.** Each handoff posts a record with sender, recipient, status, summary, links and reason, visible in one place (Board, synced to Slack). |
-| R5 | **Approval gates.** A run pauses at a gate, notifies the approver on Slack and lets them approve or reject (with a comment) from a phone. Timeout leads to reject or escalate. |
+| R5 | **Approval gates.** A run pauses at a gate, notifies Hannah (the only approver) on Slack and lets them approve or reject (with a comment) from a phone. Timeout leads to reject or escalate. |
 | R6 | **Durability.** Runs survive crashes and redeploys. A gate can wait for weeks. |
 | R7 | **Enforced permissions.** Agents have no write access to the runtime repo. They write requirements only with a commit reason, never `decisions.md`, and touch product code only through PRs. Enforced through GitHub, not prompts. |
 | R8 | **Failure handling.** Retry once, then fail and notify. A loop guard limits repeat handoffs. Handoffs along undeclared edges are rejected. |
@@ -66,6 +81,4 @@ A PM wants to run recurring, multi-agent work (research, synthesis, requirement 
 
 ## Open questions
 1. Pilot workflow: which recurring job?
-2. Approvals: are Slack buttons enough, or do approvals also need GitHub?
-3. Hosting: Vercel or an internal platform? Depends on security/IT.
-4. Who besides Hannah may approve gates?
+2. Hosting: Vercel or an internal platform? Depends on security/IT.

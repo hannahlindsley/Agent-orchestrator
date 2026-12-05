@@ -12,3 +12,6 @@ Only Hannah edits this file. Agents may propose a change in a PR or a comment, b
 | D6 | 2026-12-05 | Schedule only the entry agent; handoffs wake the rest. | One schedule per playbook to manage. |
 | D7 | 2026-12-05 | Start with markdown requirements in git; add a memory graph only if needed. | Simplest thing that works. |
 | D8 | 2026-12-05 | This repo is public. | Hannah's call; no work data lives here. |
+| D9 | 2026-12-05 | Approvals happen in Slack. Hannah is the only approver. | Simplest; she works from her phone. |
+| D10 | 2026-12-05 | Scope down to Milestone 0: one agent wakes another and hands off a task, which the second agent completes. | Prove the core loop before adding more. |
+| D11 | 2026-12-05 | Each agent gets only a three-part context packet: who it is, its current task, what to do when done. | Tight context keeps agents focused and predictable. |
