@@ -1,0 +1,14 @@
+# Decisions
+
+Only Hannah edits this file. Agents may propose a change in a PR or a comment, but never commit one.
+
+| # | Date | Decision | Why |
+|---|---|---|---|
+| D1 | 2026-12-05 | Keep three layers separate: runtime + handoff logic / requirements / product code. | Agents can update context without being able to change their own controls. |
+| D2 | 2026-12-05 | Enforce permissions with repo access, not prompts. | Prompts can be ignored; permissions can't. |
+| D3 | 2026-12-05 | Agents update requirements with a reason in each commit; product code changes go through PRs only. | Changes stay traceable and reviewable. |
+| D4 | 2026-12-05 | The platform is its own product and repo; other repos consume it. | It can be reused across products. |
+| D5 | 2026-12-05 | Leaning: Board (coordination) + Vercel Workflow (durability/scheduling) + git (requirements, code). Behind adapters. | Harness-agnostic and durable. Adapters allow a swap if security/IT says no. |
+| D6 | 2026-12-05 | Schedule only the entry agent; handoffs wake the rest. | One schedule per playbook to manage. |
+| D7 | 2026-12-05 | Start with markdown requirements in git; add a memory graph only if needed. | Simplest thing that works. |
+| D8 | 2026-12-05 | This repo is public. | Hannah's call; no work data lives here. |
