@@ -22,3 +22,5 @@ Only Hannah edits this file. Agents may propose a change in a PR or a comment, b
 | D16 | 2026-12-05 | Hannah sets a cap on agents running at once; extra handoffs queue. | Control over load and cost. |
 | D17 | 2026-12-05 | M0 must prove that a sleeping or closed agent can be woken by another agent's handoff. | The real goal is waking agents that aren't running. |
 | D18 | 2026-12-05 | A woken agent always starts fresh, with only the new packet. | Keeps context tightly scoped. |
+| D19 | 2026-12-05 | Hannah connects the repo to Vercel herself; Claude never holds a Vercel token. Pushes to `main` deploy automatically. | Hannah keeps control of the account. |
+| D20 | 2026-12-05 | Agents on Vercel reach Claude through Vercel AI Gateway; Hannah adds the key in Vercel settings. No Anthropic API key in the repo or in chat. | Billing and secrets stay in Vercel. |
