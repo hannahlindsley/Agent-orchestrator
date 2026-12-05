@@ -1,0 +1,16 @@
+# Defined agents. Only Hannah edits this file.
+# Agents may hand off only to agents listed here.
+max_concurrent: 1   # most agents running at once; extra handoffs wait in the inbox
+
+agents:
+  - id: question-writer
+    description: Writes clear, specific questions about a topic.
+    role: roles/question-writer.md
+    harness: claude-code
+    timeout_s: 300
+
+  - id: answerer
+    description: Answers questions concisely and accurately.
+    role: roles/answerer.md
+    harness: claude-code
+    timeout_s: 300

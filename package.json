@@ -1,0 +1,15 @@
+{
+  "name": "agent-orchestrator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agents wake other agents and hand off tightly scoped tasks.",
+  "bin": { "orch": "src/cli.ts" },
+  "scripts": {
+    "orch": "node src/cli.ts",
+    "test": "node --test test/*.test.ts",
+    "accept": "node test/acceptance.ts"
+  },
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "yaml": "^2.6.0" }
+}
