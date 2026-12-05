@@ -55,7 +55,33 @@ Prove one agent can wake another and hand it a task. Everything else waits.
 
 **Out of scope for M0:** schedules, approval gates, Slack, Board, durability, permissions, budgets, run history UI.
 
-### P0: pilot (after M0)
+### Milestone 1: always-on, on Vercel (draft)
+Same loop as M0, but running on Vercel, so it works with no laptop or session open.
+
+| ID | Requirement |
+|---|---|
+| V1 | **Always on.** Runs entirely on Vercel. Works after the session or laptop that started it is closed. |
+| V2 | **Handoffs on Board.** A handoff is a Board task assigned to the named agent; the task holds the context packet. The agent claims it (only one holder at a time) and completes it with its output and handoff instructions. |
+| V3 | **Waking with Workflow.** Closed agent: a new handoff task starts a workflow run that wakes it. Sleeping agent: a paused workflow is resumed by the handoff. |
+| V4 | **Fresh sandbox per wake.** Each wake runs Claude Code in a new Vercel Sandbox with only its packet (no tools, memory or prior session), and the sandbox is discarded afterwards. |
+| V5 | **M0 rules carry over.** Three-part packet; the agent decides the next step; named agents only; concurrency limit across everything running on Vercel; fresh start on every wake. |
+| V6 | **Durable.** If a function or sandbox crashes mid-run, the run resumes or fails visibly; it is never silently lost. A sleeping agent can stay asleep for hours and still wake. |
+| V7 | **Visible from a phone.** Each run's handoffs (who, task, output, status) can be read in Board. |
+| V8 | **Manual start.** One command starts Agent A. |
+| V9 | **Kill switch.** One command cancels every running or sleeping run. |
+| V10 | **Secrets stay in Vercel.** The Anthropic key lives in Vercel settings, never in the repo or on Board. |
+| V11 | **Toy data only.** Personal account and the bee-questions task. No work data until security/IT approves. |
+
+**Acceptance test (M1).**
+- Same as M0 (A writes 3 questions, hands off, B answers), run once with B closed and once with B sleeping.
+- Started by one command, after which the starting machine disconnects. The result still completes.
+- In the sleeping case, B has been asleep at least 1 hour before A's handoff wakes it.
+- Board shows the full run: A's task, the handoff to B, B's answers, both completed.
+- A handoff to an undefined agent is rejected and visible on Board. With the limit at 1, B starts only after A has finished.
+
+**Out of scope for M1:** Slack, schedules, approval gates, memory graph, product repos.
+
+### P0: pilot (after M1)
 | ID | Requirement |
 |---|---|
 | R1 | **Playbooks as files.** A workflow (agents, roles, inputs/outputs, handoff edges, triggers, gates) is one YAML file, editable without code. |
