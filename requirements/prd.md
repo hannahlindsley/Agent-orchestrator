@@ -30,12 +30,16 @@ Prove one agent can wake another and hand it a task. Everything else waits.
 | ID | Requirement |
 |---|---|
 | M1 | **Create an agent.** An agent is defined by an `id`, a `role` (who it is) and a `harness`. |
-| M2 | **Tightly scoped context.** When an agent wakes, it gets one context packet and nothing else: **Who are you?** (role) · **What task are you completing right now?** (instruction, inputs, what "done" looks like) · **What will you do when you're done?** (hand off to a named agent with named outputs, or finish). |
-| M3 | **The runtime owns the handoff.** The agent reports done plus its output. The runtime, not the agent, wakes the next agent as a fresh process with a new packet. That packet has the previous output as input, but none of the previous agent's context. |
-| M4 | **Handoff log.** Each step records the agent, its task, its output, the time, and who it handed off to. |
-| M5 | **Manual start.** One command starts the first agent. |
+| M2 | **Tightly scoped context.** When an agent wakes, it gets one context packet and nothing else: **Who are you?** (role) · **What task are you completing right now?** (instruction, inputs, what "done" looks like) · **What will you do when you're done?** (guidance; the agent makes the call). |
+| M3 | **The agent decides the handoff.** When it's done, the agent writes **handoff instructions**: which agent to hand off to, the task, the inputs (including its own output), what "done" looks like and what to do afterwards. In effect, it writes the next agent's context packet. It can also choose to finish instead. |
+| M4 | **Handoff instructions are the wake event.** The runtime turns the handoff instructions into a fresh process for the named agent, with that packet only and none of the previous agent's context. The runtime executes the handoff; it doesn't choose it. |
+| M5 | **Handoff log.** Each step records the agent, its task, its output, the handoff instructions it wrote and the time. |
+| M6 | **Manual start.** One command starts the first agent. "Wake" means starting a new local Claude Code process. |
 
-**Acceptance test.** Start Agent A by hand → A completes its task → the runtime wakes Agent B in a separate process with only B's packet → B completes its task → the log shows both steps, and B's output meets its "done" criteria. No human steps in after the start.
+**Acceptance test.**
+- Agent A's task: write three questions about a given topic. When done, hand the questions off to an agent that can answer them.
+- Start A by hand → A writes 3 questions and handoff instructions naming Agent B → the runtime starts B in a separate process with only that packet → B answers all 3 questions and finishes.
+- Pass when the log shows both steps, B's output has an answer for each of A's 3 questions, and no human stepped in after the start.
 
 **Out of scope for M0:** schedules, approval gates, Slack, Board, durability, permissions, budgets, run history UI.
 

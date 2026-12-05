@@ -15,3 +15,6 @@ Only Hannah edits this file. Agents may propose a change in a PR or a comment, b
 | D9 | 2026-12-05 | Approvals happen in Slack. Hannah is the only approver. | Simplest; she works from her phone. |
 | D10 | 2026-12-05 | Scope down to Milestone 0: one agent wakes another and hands off a task, which the second agent completes. | Prove the core loop before adding more. |
 | D11 | 2026-12-05 | Each agent gets only a three-part context packet: who it is, its current task, what to do when done. | Tight context keeps agents focused and predictable. |
+| D12 | 2026-12-05 | The agent decides what happens when it's done, and writes the handoff instructions itself. | Agents adapt to what they found; the runtime stays simple. |
+| D13 | 2026-12-05 | Handoff instructions are the event that starts the next agent's process. | One mechanism for waking and passing context. |
+| D14 | 2026-12-05 | M0 test: A writes 3 questions about a topic, B answers them. Wake = new local Claude Code process. | Easy to verify; no hosting needed. |
