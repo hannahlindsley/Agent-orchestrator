@@ -36,13 +36,22 @@ Prove one agent can wake another and hand it a task. Everything else waits.
 | M5 | **Handoff log.** Each step records the agent, its task, its output, the handoff instructions it wrote and the time. |
 | M6 | **Named agents only.** Handoffs may only name agents that Hannah has defined. A handoff to an unknown agent is rejected and logged, and the run stops. Agents can't create agents. |
 | M7 | **Concurrency limit.** Hannah sets the maximum number of agents running at once (default 1). If a handoff arrives at the limit, it's queued and starts when a slot frees. A handing-off agent frees its slot when it exits. |
-| M8 | **Manual start.** One command starts the first agent. "Wake" means starting a new local Claude Code process. |
+| M8 | **Wake from sleeping or closed.** An agent that is idle (process alive, waiting for work) or closed (process exited) can be woken by a handoff. It wakes with a fresh start: only the new packet, no memory of earlier work. |
+| M9 | **Manual start.** One command starts the first agent. "Wake" means starting a new local Claude Code process. |
 
 **Acceptance test.**
 - Agent A's task: write three questions about a given topic. When done, hand the questions off to an agent that can answer them.
-- Start A by hand → A writes 3 questions and handoff instructions naming Agent B → the runtime starts B in a separate process with only that packet → B answers all 3 questions and finishes.
-- Also: a handoff naming an undefined agent is rejected, and with the limit at 1, B starts only after A has exited.
-- Pass when the log shows both steps, B's output has an answer for each of A's 3 questions, and no human stepped in after the start.
+- Before A starts, B has already run once, so that it exists, and is then either:
+  - **Closed:** its process has exited; or
+  - **Sleeping:** its process is alive and idle, waiting for work.
+- Start A by hand → A writes 3 questions and handoff instructions naming B → the runtime wakes B → B answers all 3 questions and finishes.
+- Run the test once for each state (closed and sleeping).
+- Pass when, for both states:
+  - the log shows both steps, and B was woken by A's handoff, not by a human;
+  - B's output has an answer for each of A's 3 questions;
+  - B shows no memory of its earlier run (it got only the new packet);
+  - with the limit at 1, B starts its task only after A has exited.
+- Negative test: a handoff naming an undefined agent is rejected and the run stops.
 
 **Out of scope for M0:** schedules, approval gates, Slack, Board, durability, permissions, budgets, run history UI.
 

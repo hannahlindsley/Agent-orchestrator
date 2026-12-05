@@ -69,13 +69,23 @@ queue: launch when running < max_concurrent
 
 A fresh process gets only its packet: no shared session and no previous transcript.
 
+## Waking (M8)
+
+Every agent has an **inbox**: `inbox/<agent-id>/`. A handoff is delivered by writing a packet file there. How the agent wakes depends on its state:
+
+- **Closed:** no process is running for that agent. The runtime sees the new packet and starts a fresh Claude Code process with it.
+- **Sleeping:** a small listener process for that agent is alive and watching its inbox. When a packet lands, the listener starts a fresh Claude Code process with only that packet, then goes back to waiting.
+
+Either way the agent starts fresh. A packet waiting in the inbox counts toward the queue, and the concurrency limit applies to running Claude Code processes.
+
 ## Log
 
 `runs/<run-id>/log.jsonl`, one line per event: `started`, `finished`, `handoff`, `rejected`, `error`, `queued`, `complete`. Each line has a timestamp, agent, step and a pointer to the files.
 
 ## Acceptance test
 
+0. Make B exist first: run `answerer` once on a throwaway task. Then either let it exit (closed) or leave its listener running (sleeping). Run steps 1–4 once for each state.
 1. `start question-writer "Write three questions about <topic>"`.
 2. Expect: log shows question-writer finished → handoff to answerer → answerer started after question-writer exited → answerer finished → complete.
-3. Check: answerer's output has 3 answers matching the 3 questions.
+3. Check: answerer's output has 3 answers matching the 3 questions, and it doesn't mention the throwaway task.
 4. Negative test: a handoff to `unknown-agent` is rejected and the run stops.

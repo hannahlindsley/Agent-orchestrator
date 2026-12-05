@@ -20,3 +20,5 @@ Only Hannah edits this file. Agents may propose a change in a PR or a comment, b
 | D14 | 2026-12-05 | M0 test: A writes 3 questions about a topic, B answers them. Wake = new local Claude Code process. | Easy to verify; no hosting needed. |
 | D15 | 2026-12-05 | Agents may hand off only to agents Hannah has defined. | Hannah controls which agents exist. |
 | D16 | 2026-12-05 | Hannah sets a cap on agents running at once; extra handoffs queue. | Control over load and cost. |
+| D17 | 2026-12-05 | M0 must prove that a sleeping or closed agent can be woken by another agent's handoff. | The real goal is waking agents that aren't running. |
+| D18 | 2026-12-05 | A woken agent always starts fresh, with only the new packet. | Keeps context tightly scoped. |
