@@ -26,7 +26,7 @@ export function runHarness(agent: AgentDef, prompt: string, cwd: string): Promis
   }
 
   return new Promise((done) => {
-    const child = spawn(cmd, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(/*turbopackIgnore: true*/ cmd, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '', err = '';
     child.stdout.on('data', (d) => (out += d));
     child.stderr.on('data', (d) => (err += d));

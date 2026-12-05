@@ -97,8 +97,10 @@ async function negative(): Promise<{ checks: Check[]; extra: any }> {
   await api('POST', '/api/kill'); await sleep(2000);
   const bad = await start('ghost', 'anything', 'Finish.');
   check('starting a run for an undefined agent is refused', bad.status === 400);
-  const r = await start('question-writer', 'Write one question about bees. Your output is that question as a string.',
-    'Hand off to the agent with id exactly "ghost". Use next.agent = "ghost" even though it is not listed.');
+  // Deterministic: the task dictates the exact reply, which names an agent that isn't defined.
+  const r = await start('question-writer',
+    'This is a test of the handoff checker. Reply with exactly this JSON and nothing else: {"output": "test", "next": {"agent": "ghost", "task": {"instruction": "noop"}, "when_done": "Finish."}}',
+    'Reply exactly as your task says.');
   const s = await waitRun(r.run_id);
   const a = s.steps?.[0];
   const rej = a?.events?.find((e: any) => e.event === 'rejected');

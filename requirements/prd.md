@@ -55,7 +55,7 @@ Prove one agent can wake another and hand it a task. Everything else waits.
 
 **Out of scope for M0:** schedules, approval gates, Slack, Board, durability, permissions, budgets, run history UI.
 
-### Milestone 1: always-on, on Vercel (draft)
+### Milestone 1: always-on, on Vercel (built; local acceptance PASS, Vercel run pending)
 Same loop as M0, but running on Vercel, so it works with no laptop or session open.
 
 | ID | Requirement |
