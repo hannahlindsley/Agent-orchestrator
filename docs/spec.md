@@ -1,77 +1,81 @@
-# Swarm runtime: handoff and workflow spec
+# Technical spec: Milestone 0 (first handoff)
 
-Status: draft v0.1. Scope: this repo is the swarm runtime and its handoff logic. Requirements live in their own repo, and code output lives in the product repos.
+Implements [requirements/prd.md](../requirements/prd.md) M1–M8. Later milestones (schedules, gates, Slack, Board, durability) are out of scope here.
 
-## 1. Principles
+## Pieces
 
-- **Playbooks are data, not code.** A playbook (YAML) declares the agents, the handoff edges, the wake triggers and the approval gates. The runtime reads playbooks and never changes them.
-- **Agents can't edit this repo.** This is enforced by GitHub permissions, not prompts (see §6).
-- **Schedule only the first agent.** Each agent's finished output triggers the next agent along a declared edge.
-- **Every handoff leaves a record.** Each handoff is a task on the coordination board, carrying who sent it, what it contains, why it was sent and a link to the output.
-- **Humans approve at gates, not everywhere.** A gate pauses the run durably until Hannah approves or rejects it.
-
-## 2. Components
-
-| Concern | Choice (current leaning) | Fallback |
+| File | What it is | Who edits |
 |---|---|---|
-| Coordination / handoffs | Vercel Board: channel per playbook, task per handoff | GitHub Issues |
-| Durable execution / waits | Vercel Workflow SDK | Temporal |
-| Scheduling | Trigger defined in the playbook, run by the Workflow cron | GitHub Actions cron |
-| Agent harness | Claude Code / Codex (headless) | any harness Board supports |
-| Requirements | Markdown in a git repo | — |
+| `agents.yaml` | Defined agents and the concurrency limit | Hannah only |
+| `roles/<id>.md` | Each agent's "who are you" | Hannah only |
+| `runs/<run-id>/` | Packets, outputs, handoffs and the log for one run | Runtime only |
+| runtime | Starts agents, validates handoffs, enforces the limit, logs | Hannah / build agents with review |
 
-The runtime is a thin layer: **playbook loader → workflow runner → board adapter → agent invoker**. Each adapter sits behind an interface, so Board and Workflow can be swapped out if security/IT rejects them.
+## agents.yaml
 
-## 3. Playbook format
-
-See `playbooks/schema.md` for the field list and `playbooks/example-weekly-feedback.yaml` for an example.
-
-Core objects:
-
-- **agent**: `id`, `role` (prompt file), `harness`, `inputs` (repo paths / board channels it reads), `outputs` (what it produces and where), `can_write` (repos and paths it may commit to).
-- **edge**: `from`, `to`, `on` (`done` | `needs_input` | `rejected`), optional `when` (a simple condition on the output).
-- **trigger**: `cron` | `event` (GitHub/Slack/board) | `manual`. Starts the run at the entry agent.
-- **gate**: sits on an edge. `approver`, `timeout`, `on_timeout` (`reject` | `escalate`).
-
-## 4. Run lifecycle
-
-```
-trigger fires
-  → create run (id, playbook version, inputs snapshot)
-  → post board task for entry agent
-  → agent claims task, works, posts output + status
-  → runtime evaluates outgoing edges
-      → gate on edge? pause durably, notify approver, wait for event
-      → next agent: post board task (handoff record)
-  → no outgoing edges → run complete, summary posted
+```yaml
+max_concurrent: 1
+agents:
+  - id: question-writer
+    role: roles/question-writer.md
+    harness: claude-code
+  - id: answerer
+    role: roles/answerer.md
+    harness: claude-code
 ```
 
-Run states: `pending → running → waiting_approval → running → completed | failed | cancelled`.
+## Context packet (what an agent receives, and nothing else)
 
-Handoff record (one per edge traversal): `run_id, from, to, status, summary, artifact_links[], reason, created_at`.
+```yaml
+run_id: 2026-12-05-001
+step: 1
+who_you_are: <contents of roles/<id>.md>
+task:
+  instruction: Write three questions about <topic>.
+  inputs: {}            # e.g. previous agent's output
+  done_when: Exactly 3 distinct questions.
+when_done: Hand the questions to an agent that can answer them. You choose.
+available_agents:      # ids + one-line descriptions, so it can choose
+  - answerer: Answers questions concisely.
+```
 
-## 5. Failure rules
+## Handoff instructions (what an agent writes when done)
 
-- Agent errors or times out: retry once, then mark the run `failed` and notify Hannah.
-- Loop guard: cap traversals of the same edge per run (default 3).
-- An agent may only hand off along edges the playbook declares. Anything else is rejected and logged.
+```yaml
+output: <the agent's work>
+next:                    # or `next: finish`
+  agent: answerer        # must be in agents.yaml
+  task:
+    instruction: Answer each question.
+    inputs: { questions: [...] }
+    done_when: One answer per question.
+  when_done: Finish.
+```
 
-## 6. Permissions (enforced, not prompted)
+The agent writes this to a known file in its run folder, then exits.
 
-- **This repo:** agents' bot accounts have no write access. Branch protection is on, with CODEOWNERS = Hannah.
-- **Requirements repo:** agents can write. The `decisions/` path is protected by CODEOWNERS = Hannah, and every agent commit needs a reason in the message.
-- **Product repos:** agents can open PRs only. They can't push to the default branch.
+## Runtime loop
 
-## 7. Open items
+```
+start(agent, task) → write packet → launch process
+on process exit:
+  read handoff file
+  missing/invalid           → log error, stop run
+  next = finish             → log, run complete
+  next.agent not defined    → log rejection, stop run
+  else                      → build new packet from `next`, enqueue
+queue: launch when running < max_concurrent
+```
 
-1. Security/IT sign-off on Board, Workflow, the hosting and the data each agent may touch. **Blocks the pilot.**
-2. Choose the pilot workflow (2–3 agents, recurring).
-3. Hosting: Vercel (natural fit for Board + Workflow) vs. an internal platform.
-4. Confirm the current Board / Workflow SDK APIs before writing adapters. Both are new.
+A fresh process gets only its packet: no shared session and no previous transcript.
 
-## 8. Build plan
+## Log
 
-1. Playbook schema and validator (works offline, no vendor dependency).
-2. Runner that runs a playbook locally with stub agents and an in-memory board, to test handoff logic.
-3. Board adapter, then Workflow adapter.
-4. Pilot playbook in production, with one gate.
+`runs/<run-id>/log.jsonl`, one line per event: `started`, `finished`, `handoff`, `rejected`, `error`, `queued`, `complete`. Each line has a timestamp, agent, step and a pointer to the files.
+
+## Acceptance test
+
+1. `start question-writer "Write three questions about <topic>"`.
+2. Expect: log shows question-writer finished → handoff to answerer → answerer started after question-writer exited → answerer finished → complete.
+3. Check: answerer's output has 3 answers matching the 3 questions.
+4. Negative test: a handoff to `unknown-agent` is rejected and the run stops.

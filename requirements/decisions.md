@@ -18,3 +18,5 @@ Only Hannah edits this file. Agents may propose a change in a PR or a comment, b
 | D12 | 2026-12-05 | The agent decides what happens when it's done, and writes the handoff instructions itself. | Agents adapt to what they found; the runtime stays simple. |
 | D13 | 2026-12-05 | Handoff instructions are the event that starts the next agent's process. | One mechanism for waking and passing context. |
 | D14 | 2026-12-05 | M0 test: A writes 3 questions about a topic, B answers them. Wake = new local Claude Code process. | Easy to verify; no hosting needed. |
+| D15 | 2026-12-05 | Agents may hand off only to agents Hannah has defined. | Hannah controls which agents exist. |
+| D16 | 2026-12-05 | Hannah sets a cap on agents running at once; extra handoffs queue. | Control over load and cost. |

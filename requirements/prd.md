@@ -34,11 +34,14 @@ Prove one agent can wake another and hand it a task. Everything else waits.
 | M3 | **The agent decides the handoff.** When it's done, the agent writes **handoff instructions**: which agent to hand off to, the task, the inputs (including its own output), what "done" looks like and what to do afterwards. In effect, it writes the next agent's context packet. It can also choose to finish instead. |
 | M4 | **Handoff instructions are the wake event.** The runtime turns the handoff instructions into a fresh process for the named agent, with that packet only and none of the previous agent's context. The runtime executes the handoff; it doesn't choose it. |
 | M5 | **Handoff log.** Each step records the agent, its task, its output, the handoff instructions it wrote and the time. |
-| M6 | **Manual start.** One command starts the first agent. "Wake" means starting a new local Claude Code process. |
+| M6 | **Named agents only.** Handoffs may only name agents that Hannah has defined. A handoff to an unknown agent is rejected and logged, and the run stops. Agents can't create agents. |
+| M7 | **Concurrency limit.** Hannah sets the maximum number of agents running at once (default 1). If a handoff arrives at the limit, it's queued and starts when a slot frees. A handing-off agent frees its slot when it exits. |
+| M8 | **Manual start.** One command starts the first agent. "Wake" means starting a new local Claude Code process. |
 
 **Acceptance test.**
 - Agent A's task: write three questions about a given topic. When done, hand the questions off to an agent that can answer them.
 - Start A by hand → A writes 3 questions and handoff instructions naming Agent B → the runtime starts B in a separate process with only that packet → B answers all 3 questions and finishes.
+- Also: a handoff naming an undefined agent is rejected, and with the limit at 1, B starts only after A has exited.
 - Pass when the log shows both steps, B's output has an answer for each of A's 3 questions, and no human stepped in after the start.
 
 **Out of scope for M0:** schedules, approval gates, Slack, Board, durability, permissions, budgets, run history UI.
