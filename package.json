@@ -4,12 +4,35 @@
   "private": true,
   "type": "module",
   "description": "Agents wake other agents and hand off tightly scoped tasks.",
-  "bin": { "orch": "src/cli.ts" },
   "scripts": {
+    "gen": "node scripts/gen-agents.ts",
+    "predev": "node scripts/gen-agents.ts",
+    "dev": "next dev",
+    "prebuild": "node scripts/gen-agents.ts",
+    "build": "next build",
+    "start": "next start",
     "orch": "node src/cli.ts",
+    "remote": "node scripts/remote.ts",
     "test": "node --test test/*.test.ts",
-    "accept": "node test/acceptance.ts"
+    "accept": "node test/acceptance.ts",
+    "accept:vercel": "node test/acceptance-vercel.ts",
+    "typecheck": "tsc --noEmit"
   },
-  "engines": { "node": ">=22.18" },
-  "dependencies": { "yaml": "^2.6.0" }
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@vercel/board": "^0.64.0",
+    "@vercel/sandbox": "^5.2.0",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "workflow": "^5.9.0",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "typescript": "^5.9.3"
+  }
 }

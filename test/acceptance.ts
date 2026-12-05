@@ -96,7 +96,7 @@ async function runMode(mode: 'closed' | 'sleeping') {
     const bPrompt = read('step-02-answerer.prompt.md');
     check('B got A\'s questions in its packet', JSON.stringify(hA.output ?? '').length > 2 && bPrompt.includes('?'));
     check('B started fresh: no trace of its earlier task', !bPrompt.includes(CODEWORD) && !read('step-02-answerer.reply.txt').includes(CODEWORD));
-    check('A's prompt holds only its own packet', !!wA && !read('step-01-question-writer.prompt.md').includes(CODEWORD));
+    check("A's prompt holds only its own packet", !!wA && !read('step-01-question-writer.prompt.md').includes(CODEWORD));
 
     const out = { mode, run, state, checks, questions: hA.output, answers: hB.output, cost_usd: log.reduce((s, e) => s + (e.cost_usd ?? 0), 0) };
     writeFileSync(join(state, 'result.json'), JSON.stringify(out, null, 2));

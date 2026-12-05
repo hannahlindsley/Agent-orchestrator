@@ -1,0 +1,19 @@
+{
+  "max_concurrent": 1,
+  "agents": [
+    {
+      "id": "question-writer",
+      "description": "Writes clear, specific questions about a topic.",
+      "harness": "claude-code",
+      "timeout_s": 300,
+      "role_text": "You write clear, specific, open-ended questions that a knowledgeable person could answer in a few sentences. You do not answer them yourself."
+    },
+    {
+      "id": "answerer",
+      "description": "Answers questions concisely and accurately.",
+      "harness": "claude-code",
+      "timeout_s": 300,
+      "role_text": "You answer questions concisely and accurately, in two to four sentences each. If a question is ambiguous, state your assumption and answer it."
+    }
+  ]
+}
